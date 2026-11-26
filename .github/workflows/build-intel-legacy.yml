@@ -12,10 +12,10 @@ jobs:
     timeout-minutes: 180
     env:
       HERDR_SOURCE_REPOSITORY: ${{ vars.HERDR_SOURCE_REPOSITORY || 'herdrdev/herdr-app' }}
-      HERDR_SOURCE_REF: ${{ vars.HERDR_SOURCE_REF || 'v0.1.9' }}
+      HERDR_SOURCE_REF: ${{ vars.HERDR_SOURCE_REF || 'v0.1.18' }}
       RUST_TARGET: x86_64-apple-darwin
-      # SHA-256 of the upstream scripts/package the Intel overlay was derived from (v0.1.9).
-      UPSTREAM_PACKAGE_SHA256: bd104ffe75046600c8670d2624bbc57eb557d312a04942abb8e83d040010d243
+      # SHA-256 of the upstream scripts/package the Intel overlay was derived from (v0.1.18).
+      UPSTREAM_PACKAGE_SHA256: 89607cfcb8b05c908bc50bf379cc3f81fb0e062e9a82f11bfcfbdc2871022ede
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +43,10 @@ jobs:
           set -euo pipefail
           wf=.github/workflows/release.yml
           rust="$(sed -n 's/^[[:space:]]*RUST_TOOLCHAIN:[[:space:]]*\([0-9][0-9.]*\)[[:space:]]*$/\1/p' "$wf" | head -1)"
-          zig="$(awk '/mlugg\/setup-zig/ { f = 1 } f && $1 == "version:" { print $2; exit }' "$wf")"
+          zig="$(sed -n 's/^[[:space:]]*ZIG_VERSION:[[:space:]]*\([0-9][0-9.]*\)[[:space:]]*$/\1/p' "$wf" | head -1)"
+          if [[ -z "$zig" ]]; then
+            zig="$(awk '/mlugg\/setup-zig/ { f = 1 } f && $1 == "version:" { print $2; exit }' "$wf")"
+          fi
           [[ "$rust" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$zig" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "error: cannot read upstream toolchain pins (rust=${rust:-none} zig=${zig:-none})" >&2; exit 1; }
           echo "rust=$rust" >> "$GITHUB_OUTPUT"
           echo "zig=$zig" >> "$GITHUB_OUTPUT"

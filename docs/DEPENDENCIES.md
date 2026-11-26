@@ -7,7 +7,7 @@ Herdr publishes macOS builds for Apple Silicon only, and its installer and `scri
 ## Sources used
 
 - Herdr app source: https://github.com/herdrdev/herdr-app
-- Herdr app release used for the default build: https://github.com/herdrdev/herdr-app/releases/tag/v0.1.9
+- Herdr app release used for the default build: https://github.com/herdrdev/herdr-app/releases/tag/v0.1.18
 - herdr-core (separate program, ships its own `herdr-macos-x86_64`): https://github.com/herdrdev/herdr
 - ghostty (`vendor/ghostty` submodule, built with Zig into libghostty-vt): https://github.com/ghostty-org/ghostty
 - Rust toolchain action: https://github.com/dtolnay/rust-toolchain
@@ -23,7 +23,7 @@ The official Herdr source repository is https://github.com/herdrdev/herdr-app. T
 4. Compute the SHA-256 of upstream `scripts/package` and require it to equal `UPSTREAM_PACKAGE_SHA256`:
 
 ```text
-bd104ffe75046600c8670d2624bbc57eb557d312a04942abb8e83d040010d243  scripts/package (herdr-app v0.1.9)
+89607cfcb8b05c908bc50bf379cc3f81fb0e062e9a82f11bfcfbdc2871022ede  scripts/package (herdr-app v0.1.18)
 ```
 
 5. Copy the `INTEL-BUILD` overlay over `scripts/package` and run it with `x86_64-apple-darwin`.

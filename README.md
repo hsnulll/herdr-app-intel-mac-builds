@@ -8,7 +8,7 @@ Reproducible **Intel-only (`x86_64`) macOS builds** of [Herdr](https://herdr.dev
 
 Open **Releases** and download the `.dmg` for your Intel Mac. The release includes SHA-256 checksums and a build manifest.
 
-Builds are produced from the official [herdrdev/herdr-app](https://github.com/herdrdev/herdr-app) source project. The workflows read the configurable `HERDR_SOURCE_REPOSITORY` and `HERDR_SOURCE_REF` values, defaulting to that official repository at the `v0.1.9` release tag.
+Builds are produced from the official [herdrdev/herdr-app](https://github.com/herdrdev/herdr-app) source project. The workflows read the configurable `HERDR_SOURCE_REPOSITORY` and `HERDR_SOURCE_REF` values, defaulting to that official repository at the `v0.1.18` release tag.
 
 - Target: Intel `x86_64`, not universal and not Apple Silicon
 - Build output: `Herdr.app`, a compressed DMG, and the upstream-format `herdr-app-macos-x86_64.tar.gz`
@@ -45,7 +45,15 @@ See [DEPENDENCIES.md](docs/DEPENDENCIES.md) for the dependency map and source li
 ## Workflows
 
 - **Legacy/manual:** [`build-intel-legacy.yml`](.github/workflows/build-intel-legacy.yml) is the minimal build path. Run it from **Actions → Build Intel DMG (legacy)**. It uploads a short-retention DMG artifact.
-- **Strict/release:** [`build-intel-strict.yml`](.github/workflows/build-intel-strict.yml) is the recommended path. It fails loudly on a changed upstream packaging script, missing submodules, toolchain or architecture mismatches, non-system linked libraries, a failed `--version`/`--skill` runtime check, missing app output, empty DMGs, or failed DMG validation. It uploads a DMG, the tarball, manifests and targeted logs, and can create a GitHub Release when given a tag such as `herdr-0.1.9-intel1`.
+- **Strict/release:** [`build-intel-strict.yml`](.github/workflows/build-intel-strict.yml) is the recommended path. It fails loudly on a changed upstream packaging script, missing submodules, toolchain or architecture mismatches, non-system linked libraries, a failed `--version`/`--skill` runtime check, missing app output, empty DMGs, or failed DMG validation. It uploads a DMG, the tarball, manifests and targeted logs, and can create a GitHub Release when given a tag such as `herdr-0.1.18-intel1`.
+
+To start a fresh build of the configured version:
+
+1. Open [the build fork's legacy workflow](https://github.com/hsnulll/herdr-app-intel-mac-builds/actions/workflows/build-intel-legacy.yml) while signed in as `hsnulll`.
+2. Choose **Run workflow**, select **main**, then choose **Run workflow** again.
+3. Open the new run. When it succeeds, download **Herdr-Intel-macOS-legacy** from **Artifacts**, unzip it, and install its DMG.
+
+Use **Run workflow** for an updated build setup. **Re-run all jobs** on an older run uses that run's older automation commit. The legacy artifact expires after seven days.
 
 Both workflows are started manually; nothing runs on push or on a timer. GitHub-hosted Intel runners are scarce and long builds consume Actions minutes. The strict workflow can optionally run upstream's native screenshot test (`screenshot_test` input). It is off by default because it needs working Metal on the runner, which hosted Intel VMs may not provide.
 
@@ -54,8 +62,8 @@ Both workflows are started manually; nothing runs on push or on a timer. GitHub-
 For a downloaded DMG, verify the release checksum before installation:
 
 ```bash
-shasum -a 256 Herdr-0.1.9-macos-x86_64.dmg
-hdiutil verify Herdr-0.1.9-macos-x86_64.dmg
+shasum -a 256 Herdr-0.1.18-macos-x86_64.dmg
+hdiutil verify Herdr-0.1.18-macos-x86_64.dmg
 ```
 
 The strict workflow also records executable architecture, native Mach-O counts, minimum macOS version (`minos`), linked libraries, signature type, the source and ghostty commits, and DMG metadata in `build-manifest.txt`.
@@ -74,6 +82,6 @@ The automation and documentation in this repository are licensed under the [Apac
 
 ### Source configuration for maintainers
 
-Both workflows default to the official `herdrdev/herdr-app` repository at `v0.1.9`. Set the repository variables `HERDR_SOURCE_REPOSITORY` and `HERDR_SOURCE_REF` only if you intentionally build an authorized fork or a different pinned checkout; the strict workflow's `upstream_ref` input overrides `HERDR_SOURCE_REF` for one run. For a private authorized checkout, add a fine-grained repository secret named `HERDR_SOURCE_TOKEN` with read-only Contents access.
+Both workflows default to the official `herdrdev/herdr-app` repository at `v0.1.18`. Set the repository variables `HERDR_SOURCE_REPOSITORY` and `HERDR_SOURCE_REF` only if you intentionally build an authorized fork or a different pinned checkout; the strict workflow's `upstream_ref` input overrides `HERDR_SOURCE_REF` for one run. For a private authorized checkout, add a fine-grained repository secret named `HERDR_SOURCE_TOKEN` with read-only Contents access.
 
 When moving to a new upstream release, compare its `scripts/package` with the overlay, re-apply the `INTEL-BUILD` changes, and update `UPSTREAM_PACKAGE_SHA256` in both workflows.
